@@ -1,0 +1,14 @@
+<Project>
+  <Import Project="..\Directory.Build.props" />
+  <PropertyGroup>
+    <IsTestProject>true</IsTestProject>
+    <IsPackable>false</IsPackable>
+    <DisableTransitiveProjectReferences>true</DisableTransitiveProjectReferences>
+    <UseMCM>true</UseMCM>
+    <UseUIExtenderEx>true</UseUIExtenderEx>
+    <BannerlordGameReferences>Newtonsoft.Json;TaleWorlds.InputSystem;TaleWorlds.Core.ViewModelCollection;TaleWorlds.CampaignSystem.ViewModelCollection;TaleWorlds.SaveSystem</BannerlordGameReferences>
+  </PropertyGroup>
+  <ItemGroup>
+    <Reference Include="Microsoft.CSharp" />
+  </ItemGroup>
+</Project>

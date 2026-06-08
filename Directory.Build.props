@@ -1,0 +1,14 @@
+<Project>
+  <Import Project="..\config\Bannerlord.Common.props" Condition="Exists('..\config\Bannerlord.Common.props')" />
+  <PropertyGroup>
+    <ShouldUnsetParentConfigurationAndPlatform>false</ShouldUnsetParentConfigurationAndPlatform>
+    <NuGetAudit>false</NuGetAudit>
+    <RestoreIgnoreFailedSources>true</RestoreIgnoreFailedSources>
+    <BannerlordGameBin Condition="'$(BannerlordGameBin)' == ''">$(BannerlordGameRoot)\bin\Win64_Shipping_Client</BannerlordGameBin>
+    <BannerlordModulesRoot Condition="'$(BannerlordModulesRoot)' == ''">$(BannerlordGameRoot)\Modules</BannerlordModulesRoot>
+    <BannerlordWorkshopRoot Condition="'$(BannerlordWorkshopRoot)' == ''">$(BannerlordGameRoot)\..\..\workshop\content\261550</BannerlordWorkshopRoot>
+    <UIExtenderExPath Condition="'$(UIExtenderExPath)' == ''">$(BannerlordModulesRoot)\Bannerlord.UIExtenderEx\bin\Win64_Shipping_Client\Bannerlord.UIExtenderEx.dll</UIExtenderExPath>
+    <MCMv5Path Condition="'$(MCMv5Path)' == ''">$(BannerlordModulesRoot)\Bannerlord.MBOptionScreen\bin\Win64_Shipping_Client\MCMv5.dll</MCMv5Path>
+    <BannerlordBuildProps Condition="'$(BannerlordBuildProps)' == ''">$(MSBuildThisFileDirectory)Standalone.props</BannerlordBuildProps>
+  </PropertyGroup>
+</Project>

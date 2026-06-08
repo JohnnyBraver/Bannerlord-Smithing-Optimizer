@@ -1,0 +1,17 @@
+<Project>
+  <Import Project="AutomationCore.targets" />
+  <Target Name="RemoveCopiedModuleDependencyDlls"
+          AfterTargets="Build"
+          Condition="Exists('$(MSBuildProjectDirectory)\SubModule.xml')">
+    <ItemGroup>
+      <CopiedModuleDependencyDlls Include="$(TargetDir)0Harmony.dll" />
+      <CopiedModuleDependencyDlls Include="$(TargetDir)Bannerlord.UIExtenderEx.dll" />
+      <CopiedModuleDependencyDlls Include="$(TargetDir)MCMv5.dll" />
+      <CopiedModuleDependencyDlls Include="$(TargetDir)Newtonsoft.Json.dll" />
+      <CopiedModuleDependencyDlls Include="$(TargetDir)SettlementAutomationCore.dll" Condition="'$(MSBuildProjectName)' != 'SettlementAutomationCore'" />
+      <CopiedModuleDependencyDlls Include="$(TargetDir)TradeOptimizer.dll" Condition="'$(MSBuildProjectName)' != 'TradeOptimizer'" />
+      <CopiedModuleDependencyDlls Include="$(TargetDir)TroopClassifier.dll" />
+    </ItemGroup>
+    <Delete Files="@(CopiedModuleDependencyDlls)" />
+  </Target>
+</Project>

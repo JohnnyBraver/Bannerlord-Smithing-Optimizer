@@ -1,0 +1,11 @@
+name: Validate and tag Bannerlord modules
+
+on:
+  push:
+    branches: [main]
+
+jobs:
+  release:
+    permissions:
+      contents: write
+    uses: JohnnyBraver/Bannerlord-Dev-Environment/.github/workflows/mod-release.yml@v1
