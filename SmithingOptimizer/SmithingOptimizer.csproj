@@ -1,10 +1,9 @@
 <Project Sdk="Microsoft.NET.Sdk">
   <PropertyGroup>
-    <TargetFramework>net8.0</TargetFramework>
     <Version>1.0.0</Version>
     <HarmonySource>NuGet</HarmonySource>
     <UseBannerlordCore>false</UseBannerlordCore>
-    <BannerlordGameReferences>TaleWorlds.Core;TaleWorlds.CampaignSystem;TaleWorlds.CampaignSystem.ViewModelCollection;TaleWorlds.Library;TaleWorlds.MountAndBlade;TaleWorlds.InputSystem;TaleWorlds.ObjectSystem;TaleWorlds.Localization</BannerlordGameReferences>
+    <BannerlordGameReferences>Newtonsoft.Json;TaleWorlds.Core;TaleWorlds.CampaignSystem;TaleWorlds.CampaignSystem.ViewModelCollection;TaleWorlds.Library;TaleWorlds.MountAndBlade;TaleWorlds.InputSystem;TaleWorlds.ObjectSystem;TaleWorlds.Localization</BannerlordGameReferences>
   </PropertyGroup>
   <Import Project="$(BannerlordBuildProps)" />
 </Project>
