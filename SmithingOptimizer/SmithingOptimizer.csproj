@@ -1,11 +1,13 @@
 <Project Sdk="Microsoft.NET.Sdk">
   <PropertyGroup>
-    <Version>1.0.0</Version>
+    <Version>0.3.0</Version>
+    <AssemblyVersion>0.3.0</AssemblyVersion>
+    <FileVersion>0.3.0</FileVersion>
     <UseMCM>true</UseMCM>
     <UseUIExtenderEx>true</UseUIExtenderEx>
     <HarmonySource>NuGet</HarmonySource>
     <UseBannerlordCore>false</UseBannerlordCore>
-    <BannerlordGameReferences>Newtonsoft.Json;TaleWorlds.Core;TaleWorlds.CampaignSystem;TaleWorlds.CampaignSystem.ViewModelCollection;TaleWorlds.Library;TaleWorlds.MountAndBlade;TaleWorlds.InputSystem;TaleWorlds.ObjectSystem;TaleWorlds.Localization</BannerlordGameReferences>
+    <BannerlordGameReferences>TaleWorlds.Core;TaleWorlds.CampaignSystem;TaleWorlds.CampaignSystem.ViewModelCollection;TaleWorlds.Library;TaleWorlds.MountAndBlade;TaleWorlds.InputSystem;TaleWorlds.ObjectSystem;TaleWorlds.Localization</BannerlordGameReferences>
   </PropertyGroup>
   <Import Project="$(BannerlordBuildProps)" />
 </Project>
