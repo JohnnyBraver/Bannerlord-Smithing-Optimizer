@@ -1,0 +1,6 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <Import Project="$(BannerlordBuildProps)" />
+  <ItemGroup>
+    <ProjectReference Include="..\..\SmithingOptimizer\SmithingOptimizer.csproj" AdditionalProperties="SkipBannerlordModuleCopy=true" />
+  </ItemGroup>
+</Project>
