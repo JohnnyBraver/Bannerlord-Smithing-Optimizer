@@ -3,6 +3,7 @@ using System.Collections.Generic;
 using TaleWorlds.CampaignSystem;
 using TaleWorlds.CampaignSystem.Party;
 using TaleWorlds.Core;
+using SettlementAutomationCore;
 
 namespace SmithingOptimizer
 {
@@ -59,12 +60,16 @@ namespace SmithingOptimizer
         {
             var smithingModel = Campaign.Current.Models.SmithingModel;
             var roster = MobileParty.MainParty.ItemRoster;
+            var lockKeys = InventoryLockHelper.GetCurrentLockKeys();
             for (int index = 0; index < roster.Count; index++)
             {
                 ItemRosterElement entry = roster.GetElementCopyAtIndex(index);
                 if (entry.Amount <= 0 || entry.EquipmentElement.IsEmpty || entry.EquipmentElement.IsQuestItem) continue;
+                if (InventoryLockHelper.IsLocked(entry.EquipmentElement, lockKeys)) continue;
                 ItemObject item = entry.EquipmentElement.Item;
-                if (item?.WeaponComponent == null) continue;
+                // Shields and other equipment can expose WeaponComponent, but vanilla
+                // smelting only accepts actual crafted weapon designs.
+                if (item?.WeaponComponent == null || item.WeaponDesign == null) continue;
 
                 int xp = smithingModel.GetSkillXpForSmelting(item);
                 int stamina = smithingModel.GetEnergyCostForSmelting(item, crafter);
@@ -79,6 +84,7 @@ namespace SmithingOptimizer
         {
             var smithingModel = Campaign.Current.Models.SmithingModel;
             var roster = MobileParty.MainParty.ItemRoster;
+            var lockKeys = InventoryLockHelper.GetCurrentLockKeys();
             foreach (var formula in smithingModel.GetRefiningFormulas(crafter))
             {
                 if (!HasMaterial(formula.Input1, formula.Input1Count) || !HasMaterial(formula.Input2, formula.Input2Count)) continue;
@@ -95,7 +101,20 @@ namespace SmithingOptimizer
             {
                 if (count <= 0) return true;
                 ItemObject item = smithingModel.GetCraftingMaterialItem(material);
-                return item != null && roster.GetItemNumber(item) >= count;
+                return item != null && GetUnlockedItemCount(item) >= count;
+            }
+
+            int GetUnlockedItemCount(ItemObject item)
+            {
+                int total = 0;
+                for (int index = 0; index < roster.Count; index++)
+                {
+                    ItemRosterElement entry = roster.GetElementCopyAtIndex(index);
+                    if (entry.EquipmentElement.Item == item &&
+                        !InventoryLockHelper.IsLocked(entry.EquipmentElement, lockKeys))
+                        total += entry.Amount;
+                }
+                return total;
             }
         }
 

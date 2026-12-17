@@ -1,5 +1,14 @@
 # Changelog - Smithing Optimizer
 
+## [v0.6.2] - 2026-07-31
+
+### Fixed
+
+- **Order Material Selection**: Order optimization now compares complete unlocked-part combinations, avoiding expensive local optima when several parts must change together.
+- **Material Cost Reporting**: Forge material deltas are normalized to positive requirements, so order messages report the actual material value instead of `0d`.
+- **Owned-Material Checks**: Affordability now includes the charcoal consumed by every forge operation and ignores inventory-locked materials.
+- **Training Suggestions**: Locked inventory items are excluded, and shields or other non-crafted equipment are no longer suggested for smelting.
+
 ## [v0.6.1] - 2026-07-17
 
 ### Fixed

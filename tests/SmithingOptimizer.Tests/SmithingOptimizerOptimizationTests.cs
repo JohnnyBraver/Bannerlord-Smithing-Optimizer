@@ -144,6 +144,27 @@ namespace SettlementAutomationCore.Tests
             Assert.Contains("foreach (var templatePiece in template.Pieces)", engine);
         }
 
+        [Fact]
+        public void OrderOptimization_UsesGlobalSearchAndPositiveModelCosts()
+        {
+            string engine = ReadSource("SmithingOptimizer", "OptimizerEngine.cs");
+
+            Assert.Contains("FindBestOrderCandidate", engine);
+            Assert.Contains("NormalizeSmithingCosts", engine);
+            Assert.Contains("GetTotalMaterialCount(candidate.MaterialCosts)", engine);
+            Assert.Contains("CraftingMaterials.Charcoal", engine);
+        }
+
+        [Fact]
+        public void TrainingAdvisor_RespectsLocksAndVanillaSmeltingEligibility()
+        {
+            string advisor = ReadSource("SmithingOptimizer", "SmithingTrainingAdvisor.cs");
+
+            Assert.Contains("InventoryLockHelper.GetCurrentLockKeys", advisor);
+            Assert.Contains("InventoryLockHelper.IsLocked", advisor);
+            Assert.Contains("item.WeaponDesign == null", advisor);
+        }
+
         private static string ReadSource(params string[] parts)
         {
             string root = FindRepoRoot();

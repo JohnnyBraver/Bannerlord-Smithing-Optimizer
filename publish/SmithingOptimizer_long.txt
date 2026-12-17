@@ -8,9 +8,10 @@
 
 [size=4][b]Main features[/b][/size]
 [size=3][color=#D4D4D8]- Automation Toggle: Disable unlock reactions and settlement supply requests without removing the forge optimize button.
-- Forge Optimize Button: Adds a direct optimize command to the weapon design screen.
+- Forge Optimize Button: Adds a direct optimize command to the weapon design screen. Order optimization compares complete unlocked-part combinations and reports positive material requirements, including charcoal.
 - Profit or Damage Goals: Choose whether designs optimize for sell value/XP or weapon damage.
-- Owned-Material Limit: Optionally restricts suggestions to designs you can craft with your current material stock.
+- Owned-Material Limit: Optionally restricts suggestions to designs you can craft with your current unlocked material stock, including charcoal.
+- Safe Training Suggestions: Excludes inventory-locked items and non-smeltable equipment such as shields from Smithing XP recommendations.
 - Unlock Reaction: Can re-optimize automatically when new crafting pieces are unlocked.
 - Slider Tuning: Fine-tunes the best part combinations by adjusting piece scales.[/color][/size]
 

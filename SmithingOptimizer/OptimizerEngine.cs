@@ -6,9 +6,11 @@ using TaleWorlds.CampaignSystem;
 using TaleWorlds.CampaignSystem.CampaignBehaviors;
 using TaleWorlds.CampaignSystem.GameComponents;
 using TaleWorlds.CampaignSystem.Party;
+using TaleWorlds.CampaignSystem.Roster;
 using TaleWorlds.Core;
 using TaleWorlds.Library;
 using TaleWorlds.Localization;
+using SettlementAutomationCore;
 
 namespace SmithingOptimizer
 {
@@ -220,56 +222,80 @@ namespace SmithingOptimizer
                 CraftingDesignCandidate? scoredCurrent = null;
                 if (current != null && IsCandidateEligible(current, template, behavior) &&
                     IsValid(current, limitToInventory, availableMaterials) &&
-                    EvaluateOrderCandidate(current, craftingLogic, crafter, template, behavior, order))
+                    EvaluateOrderCandidate(current, crafter, template, behavior, order))
                     scoredCurrent = current;
 
                 if (blades.Count == 0 || guards.Count == 0 || grips.Count == 0 || pommels.Count == 0)
                     return new OptimizationRunResult(scoredCurrent, null);
 
-                CraftingDesignCandidate? best = scoredCurrent != null ? Clone(scoredCurrent) : null;
-                if (best == null)
-                {
-                    var seed = CreateLowestCostSeed(blades, guards, grips, pommels);
-                    if (IsValid(seed, limitToInventory, availableMaterials) &&
-                        EvaluateOrderCandidate(seed, craftingLogic, crafter, template, behavior, order))
-                        best = seed;
-                }
+                // Order completion is not monotonic per part: changing one part can
+                // lower the chance even when a different pair/triple of parts would
+                // be both cheaper and just as reliable. Coordinate descent therefore
+                // gets trapped in expensive local optima. Evaluate the complete,
+                // unlocked part combinations so the material tie-break is global.
+                var best = FindBestOrderCandidate(
+                    new[] { blades, guards, grips, pommels },
+                    crafter, template, behavior, order,
+                    minimumCompletionChance, limitToInventory, availableMaterials);
                 if (best == null) return new OptimizationRunResult(scoredCurrent, null);
 
-                var slots = new[] { blades, guards, grips, pommels };
-                for (int pass = 0; pass < MaximumPartPasses; pass++)
-                {
-                    bool improved = false;
-                    for (int slot = 0; slot < slots.Length; slot++)
-                    {
-                        foreach (var piece in slots[slot])
-                        {
-                            var trial = Clone(best);
-                            SetPiece(trial, slot, piece);
-                            if (!IsValid(trial, limitToInventory, availableMaterials) ||
-                                !EvaluateOrderCandidate(trial, craftingLogic, crafter, template, behavior, order) ||
-                                !IsOrderCandidateBetter(trial, best, minimumCompletionChance))
-                                continue;
-                            best = trial;
-                            improved = true;
-                        }
-                    }
-                    if (!improved) break;
-                }
-
-                OptimizeOrderSliders(ref best, craftingLogic, crafter, template, behavior, order, minimumCompletionChance, limitToInventory, availableMaterials);
+                OptimizeOrderSliders(ref best, crafter, template, behavior, order, minimumCompletionChance, limitToInventory, availableMaterials);
                 WriteLog($"Optimized crafting order for {crafter.Name}: completion chance={best.OrderCompletionChance:P0}, material value={best.MaterialReferenceValue}.");
                 return new OptimizationRunResult(scoredCurrent, best);
             }
             }
         }
 
+        private static CraftingDesignCandidate? FindBestOrderCandidate(
+            IReadOnlyList<CraftingPiece>[] slots,
+            Hero crafter,
+            CraftingTemplate template,
+            CraftingCampaignBehavior behavior,
+            object order,
+            int minimumCompletionChance,
+            bool limitToInventory,
+            int[] availableMaterials)
+        {
+            CraftingDesignCandidate? best = null;
+            var candidate = new CraftingDesignCandidate
+            {
+                Blade = slots[0][0],
+                Guard = slots[1][0],
+                Grip = slots[2][0],
+                Pommel = slots[3][0]
+            };
+
+            Search(0);
+            return best;
+
+            void Search(int slot)
+            {
+                if (slot < slots.Length)
+                {
+                    foreach (var piece in slots[slot])
+                    {
+                        SetPiece(candidate, slot, piece);
+                        Search(slot + 1);
+                    }
+                    return;
+                }
+
+                if (!IsValid(candidate, limitToInventory, availableMaterials) ||
+                    !EvaluateOrderCandidate(candidate, crafter, template, behavior, order))
+                    return;
+
+                if (best == null || IsOrderCandidateBetter(candidate, best, minimumCompletionChance))
+                    best = Clone(candidate);
+            }
+        }
+
         // Orders are evaluated against the game's result method for every possible modifier.
         // The order's requirements are final weapon stats, so a quality label alone is insufficient.
-        private static bool EvaluateOrderCandidate(CraftingDesignCandidate candidate, Crafting craftingLogic, Hero crafter, CraftingTemplate template, CraftingCampaignBehavior behavior, object order)
+        private static bool EvaluateOrderCandidate(CraftingDesignCandidate candidate, Hero crafter, CraftingTemplate template, CraftingCampaignBehavior behavior, object order)
         {
             var design = CreateDesign(candidate, template);
-            candidate.MaterialCosts = Campaign.Current.Models.SmithingModel.GetSmithingCostsForWeaponDesign(design);
+            candidate.MaterialCosts = NormalizeSmithingCosts(
+                Campaign.Current.Models.SmithingModel.GetSmithingCostsForWeaponDesign(design));
             candidate.Difficulty = Campaign.Current.Models.SmithingModel.CalculateWeaponDesignDifficulty(design);
             ItemObject? item = GenerateEvaluationItem(design, crafter);
             if (item == null || !TryGetModifierQualityProbabilities(design, crafter, out var probabilities)) return false;
@@ -328,7 +354,7 @@ namespace SmithingOptimizer
             return GetTotalMaterialCount(candidate.MaterialCosts) < GetTotalMaterialCount(baseline.MaterialCosts);
         }
 
-        private static void OptimizeOrderSliders(ref CraftingDesignCandidate candidate, Crafting craftingLogic, Hero crafter, CraftingTemplate template, CraftingCampaignBehavior behavior, object order, int minimumCompletionChance, bool limitToInventory, int[] availableMaterials)
+        private static void OptimizeOrderSliders(ref CraftingDesignCandidate candidate, Hero crafter, CraftingTemplate template, CraftingCampaignBehavior behavior, object order, int minimumCompletionChance, bool limitToInventory, int[] availableMaterials)
         {
             int[] deltas = { 5, -5, 1, -1 };
             for (int pass = 0; pass < MaximumSliderPasses; pass++)
@@ -345,7 +371,7 @@ namespace SmithingOptimizer
                         if (next == previous) continue;
                         SetScale(trial, slot, next);
                         if (!IsValid(trial, limitToInventory, availableMaterials) ||
-                            !EvaluateOrderCandidate(trial, craftingLogic, crafter, template, behavior, order) ||
+                            !EvaluateOrderCandidate(trial, crafter, template, behavior, order) ||
                             !IsOrderCandidateBetter(trial, candidate, minimumCompletionChance))
                             continue;
                         candidate = trial;
@@ -362,12 +388,27 @@ namespace SmithingOptimizer
             if (!limitToInventory) return availableMaterials;
             var roster = MobileParty.MainParty.ItemRoster;
             var smithingModel = Campaign.Current.Models.SmithingModel;
+            var lockKeys = InventoryLockHelper.GetCurrentLockKeys();
             for (int i = 0; i < 9; i++)
             {
                 var material = smithingModel.GetCraftingMaterialItem((CraftingMaterials)i);
-                availableMaterials[i] = material != null ? roster.GetItemNumber(material) : 0;
+                availableMaterials[i] = material == null ? 0 : GetUnlockedItemCount(roster, material, lockKeys);
             }
             return availableMaterials;
+        }
+
+        private static int GetUnlockedItemCount(ItemRoster roster, ItemObject item, IReadOnlyCollection<string> lockKeys)
+        {
+            int count = 0;
+            for (int index = 0; index < roster.Count; index++)
+            {
+                var entry = roster.GetElementCopyAtIndex(index);
+                if (entry.EquipmentElement.Item != item ||
+                    InventoryLockHelper.IsLocked(entry.EquipmentElement, lockKeys))
+                    continue;
+                count += entry.Amount;
+            }
+            return count;
         }
 
         private static int GetTotalMaterialCount(int[] costs)
@@ -442,7 +483,8 @@ namespace SmithingOptimizer
         {
             candidate.Template = template;
             var design = CreateDesign(candidate, template);
-            candidate.MaterialCosts = Campaign.Current.Models.SmithingModel.GetSmithingCostsForWeaponDesign(design);
+            candidate.MaterialCosts = NormalizeSmithingCosts(
+                Campaign.Current.Models.SmithingModel.GetSmithingCostsForWeaponDesign(design));
             candidate.Difficulty = Campaign.Current.Models.SmithingModel.CalculateWeaponDesignDifficulty(design);
 
             ItemObject? item = GenerateEvaluationItem(design, crafter);
@@ -729,6 +771,18 @@ namespace SmithingOptimizer
             return total;
         }
 
+        private static int[] NormalizeSmithingCosts(int[] modelCosts)
+        {
+            // DefaultSmithingModel reports forge consumption as negative deltas
+            // (including the charcoal slot). The optimizer stores requirements as
+            // positive quantities so affordability and material-value comparisons
+            // use the same representation.
+            var costs = new int[modelCosts.Length];
+            for (int i = 0; i < modelCosts.Length; i++)
+                costs[i] = Math.Max(0, -modelCosts[i]);
+            return costs;
+        }
+
         private static float ApplyEfficiency(float rawScore, CraftingDesignCandidate candidate, OptimizationEfficiency efficiency)
         {
             return efficiency switch
@@ -773,6 +827,9 @@ namespace SmithingOptimizer
             AccumulateCosts(candidate.Guard, costs);
             AccumulateCosts(candidate.Grip, costs);
             AccumulateCosts(candidate.Pommel, costs);
+            // The game model charges one charcoal for every forge operation in
+            // addition to the materials declared by the selected pieces.
+            costs[(int)CraftingMaterials.Charcoal]++;
             candidate.MaterialCosts = costs;
             return !limitToInventory || CanAfford(costs, availableMaterials);
         }
