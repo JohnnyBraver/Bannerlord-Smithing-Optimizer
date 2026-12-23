@@ -1,5 +1,4 @@
 <Project>
-  <Import Project="AutomationCore.targets" />
   <Target Name="RemoveCopiedModuleDependencyDlls"
           AfterTargets="Build"
           Condition="Exists('$(MSBuildProjectDirectory)\SubModule.xml')">

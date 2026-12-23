@@ -2,5 +2,7 @@
   <Import Project="$(BannerlordBuildProps)" />
   <ItemGroup>
     <ProjectReference Include="..\..\SmithingOptimizer\SmithingOptimizer.csproj" AdditionalProperties="SkipBannerlordModuleCopy=true" />
+    <None Include="../../SmithingOptimizer/**/*.cs" Exclude="../../SmithingOptimizer/obj/**;../../SmithingOptimizer/bin/**" Link="SmithingOptimizer/%(RecursiveDir)%(Filename)%(Extension)" CopyToOutputDirectory="PreserveNewest" />
+    <None Include="../../../Bannerlord-Automation-Core/SettlementAutomationCore/**/*.cs" Exclude="../../../Bannerlord-Automation-Core/SettlementAutomationCore/obj/**;../../../Bannerlord-Automation-Core/SettlementAutomationCore/bin/**" Link="SettlementAutomationCore/%(RecursiveDir)%(Filename)%(Extension)" CopyToOutputDirectory="PreserveNewest" />
   </ItemGroup>
 </Project>
