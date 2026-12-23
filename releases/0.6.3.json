@@ -1,0 +1,25 @@
+{
+  "schemaVersion": 1,
+  "id": "SmithingOptimizer",
+  "version": "0.6.3",
+  "tag": "SmithingOptimizer-v0.6.3",
+  "commit": "4b4694019c3d8e96d60e8a3959c1700c381d28f8",
+  "environmentCommit": "5553e12882929f4ce20f0ed6b49f055545121730",
+  "dotnetSdk": "8.0.403",
+  "nativeVersion": "v1.5.7",
+  "configuration": "Release",
+  "dependencyMode": "Development",
+  "dependencies": [
+    {
+      "id": "SettlementAutomationCore",
+      "repository": "Bannerlord-Automation-Core",
+      "version": "v0.7.2",
+      "commit": "072aff96a346dc99f7b37a06d88835d4515c514d"
+    }
+  ],
+  "package": {
+    "name": "SmithingOptimizer-0.6.3.zip",
+    "sha256": "2796203575A47957832DD825F418EF150C8E5023D011C5B0DBBD9F0AEBB7AD39"
+  },
+  "metadataSha256": "1E0CF177B1297A482EAC43F5D93BEC42A752D47AF55C8D84B4B26784FF569618"
+}
