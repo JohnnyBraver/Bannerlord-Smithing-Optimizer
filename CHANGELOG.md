@@ -1,5 +1,10 @@
 # Changelog - Smithing Optimizer
 
+## [v0.6.3] - 2026-12-23
+
+- Native and SandBoxCore remain required without fixed game version pins. Other dependency minimums are unchanged.
+- This GitHub-only maintenance release uses the shared Bannerlord build and packaging tools. No gameplay changes are intended.
+
 ## [v0.6.2] - 2026-07-31
 
 ### Fixed
